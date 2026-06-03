@@ -1,0 +1,49 @@
+---
+title: "Base_2016"
+output: html_document
+date: "2026-06-03"
+---
+---
+title: "Base_2016"
+output: html_document
+date: "2026-06-03"
+---
+```{r}
+setwd("C:/Users/user/Desktop/Universidad/2026-1/ESTADÍSITICA PARA EL ANÁLISIS POLÍTICO 2/SEMANA 11/Base_2016")
+library(rio)
+E2016=import("EG2016_Resultados_Congresal.xlsx")
+head(E2016)
+library(tidyverse)
+library(stringi)
+```
+
+```{r}
+str(E2016)
+```
+
+```{r}
+names(E2016) <- names(E2016) %>%
+  stri_trans_general("Latin-ASCII") %>%  # elimina tildes
+  tolower() %>%                          # minúsculas
+  trimws() %>%                           # elimina espacios al inicio/final
+  gsub("\\s+", "_", .)                   # reemplaza espacios por _
+```
+
+```{r}
+E2016_limpio <- E2016 %>%
+  filter(!organizacion_politica %in% c("VOTOS EN BLANCO", "VOTOS NULOS","ALIANZA ELECTORAL SOLIDARIDAD NACIONAL - UPP","PARTIDO HUMANISTA PERUANO","TODOS POR EL PERU","PERU LIBERTARIO","PERU NACION")) #limpiar la base de datos, eliminando los votos en blanco, nulos y partidos que no participaron
+```
+
+```{r}
+NEP_distrito2016 <- E2016_limpio %>%
+  group_by(distrito_electoral) %>%
+  mutate(
+    p = votos / sum(votos)
+  ) %>%
+  summarise(
+    NEP2016 = 1 / sum(p^2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(NEP2016))
+  head(NEP_distrito2016)
+```
